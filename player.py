@@ -8,6 +8,7 @@ class Player(CircleShape):
         self.x = x
         self.y = y
         self.rotation = 0
+        self.timer = 0
 
     def triangle(self):
         forward = pygame.Vector2(0, 1).rotate(self.rotation)
@@ -28,6 +29,7 @@ class Player(CircleShape):
         self.position += forward * PLAYER_SPEED * dt
 
     def update(self, dt):
+        self.timer -= dt
         keys = pygame.key.get_pressed()
 
         if keys[pygame.K_a]:
@@ -43,23 +45,14 @@ class Player(CircleShape):
             self.move(-dt)
 
         if keys[pygame.K_SPACE]:
-            self.shoot(self.position, self.velocity)
+            self.shoot(self.position, self.velocity, self.rotation)
 
-    def shoot(self, position, velocity):
+    def shoot(self, position, velocity, rotation):
         # create a new shot at the poistion of the player
-        shot = Shot(self.position[0], self.position[1], SHOT_RADIUS)
-        print(f".shot created at player position ({self.position[0]}, {self.position[1]})")
-
-        # set the shot's velocity
-        # start with a pygame.Vector2 of (0, 1)
+        if self.timer > 0:
+            return
+        shot = Shot(self.position[0], self.position[1], self.rotation, SHOT_RADIUS)
         shot.velocity = pygame.Vector2(0, 1)
-        print(f"..set shot velocity to ({shot.velocity})")
-
-        # rotate the vector to the direction the player is facing
-        shot.rotate(self.rotation)
-        print(f"...rotate the shot in the right direction, which is {self.rotation}")
-        print(f"...new velocity vector is {shot.velocity}")
-
-        # scale up the velocity (pump up the jam)
+        shot.velocity = shot.velocity.rotate(self.rotation)
         shot.velocity = shot.velocity * PLAYER_SHOT_SPEED
-        print(f"....pump up the jam!! (to {PLAYER_SHOT_SPEED}), new speed is {shot.velocity}")
+        self.timer = PLAYER_SHOOT_COOLDOWN
